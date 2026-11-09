@@ -28,7 +28,7 @@ from intent_service import IntentService
 from response_service import ResponseService
 
 # __file__ 是本脚本路径，不依赖当前工作目录，从项目根或第三章目录运行都可以。
-PDF_PATH = Path(__file__).resolve().parent / "pdf" / "系统架构设计师第二版.pdf"
+PDF_PATH = Path(__file__).resolve().parent / "pdf" / "ExplorersGuide.pdf"
 
 
 def run(question: str, file: str = str(PDF_PATH)):
@@ -58,7 +58,7 @@ if __name__ == "__main__":
         raise FileNotFoundError(f"找不到 PDF: {PDF_PATH}")
 
     # 书中的测试问题：宝箱在哪里。
-    question = "什么是架构设计？"
+    question = "Where to find treasure chests?"
     answer, intents = run(question)
     print(f"问题: {question}")
     print(f"关键词: {intents}")

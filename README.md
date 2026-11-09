@@ -2,7 +2,7 @@
 
 《大模型应用开发极简入门》的学习笔记与代码整理。
 
-按书中章节练习 OpenAI 兼容 API（当前用 DeepSeek），边读边写、边跑边记。
+按书中章节练习 OpenAI 兼容 API（当前用 DeepSeek），边读边写、边跑边记。第二章、第三章示例已可运行。
 
 每日小结写在 Notion：[第二章深入了解 OpenAI API](https://app.notion.com/p/3e42386ee733810ab729f2477c342af2)（父页面「大模型应用极简入门」）。仓库里不再放 `笔记/`。
 
@@ -31,6 +31,9 @@ python 第二章/stt_invoke.py
 python 第二章/speech_translate_invoke.py
 python 第三章/journalist_invoke.py
 python 第三章/transcript_summary_invoke.py
+python 第三章/document_summary_invoke.py
+python 第三章/sentiment_invoke.py
+python 第三章/async_invoke.py
 python 第三章/video_summary_invoke.py
 python 第三章/data_service.py
 python 第三章/intent_service.py
@@ -44,7 +47,7 @@ python 第三章/assistant_ui.py
 不要用 Homebrew 的 `pip3` 往系统 Python 装包。应在已激活的 `ai_code` 里：
 
 ```bash
-python -m pip install openai tiktoken sentence-transformers funasr kaldi-native-fbank edge-tts faster-whisper opencv-python pypdf redis gradio
+python -m pip install openai tiktoken sentence-transformers funasr kaldi-native-fbank edge-tts faster-whisper opencv-python pypdf redis gradio matplotlib
 ```
 
 ### 目录结构
@@ -70,6 +73,12 @@ ai_code_project/
     ├── journalist_invoke.py
     ├── transcript.txt
     ├── transcript_summary_invoke.py
+    ├── files/
+    │   └── document1.txt
+    ├── document_summary_invoke.py
+    ├── sentiment_invoke.py
+    ├── sentiment_roc.png
+    ├── async_invoke.py
     ├── video_summary_invoke.py
     ├── data_service.py
     ├── intent_service.py
@@ -79,9 +88,11 @@ ai_code_project/
     ├── state_machine.py
     ├── assistant_ui.py
     ├── pdf/
-    │   └── ExplorersGuide.pdf
+    │   ├── ExplorersGuide.pdf          # run.py 默认用这本
+    │   └── 系统架构设计师第二版.pdf
     └── 视频/
-        └── sample_640x360.mp4
+        ├── sample_640x360.mp4
+        └── test.mp4
 ```
 
 本地图片路径由脚本用「项目根 / 图片 / …」解析（`Path(__file__).parent.parent / "图片"`），因此请在**项目根**执行 `python 第二章/...`，或从任意 cwd 运行均可（不依赖当前工作目录）。
@@ -100,6 +111,20 @@ Cursor 用 ▶ 运行时，若读不到变量：在集成终端里先 `source ~/
 
 密钥在 [DeepSeek 开放平台](https://platform.deepseek.com/api_keys) 创建。
 
+## 第三章小结
+
+第三章是把对话接口用进几个小应用。模型默认 `deepseek-flash`；情感分析另用 `deepseek-v4-pro` 做对照。密钥仍是环境变量 `DEEPSEEK_API_CODE_KEY`。
+
+| 一块 | 脚本 | 实际跑法 |
+|------|------|----------|
+| 把任务写具体 | `journalist_invoke.py`、`transcript_summary_invoke.py`、`document_summary_invoke.py` | 记者助手用角色和 FACTS / TONE / LENGTH / STYLE；转写和文档都整段放进一条 user 消息。文档摘要要求 JSON |
+| 看视频 | `video_summary_invoke.py` | OpenCV 每 50 帧抽一张，连同中文提示词发给视觉模型 |
+| 按 PDF 回答 | `data_service.py`、`intent_service.py`、`response_service.py`、`run.py` | 本机 `BAAI/bge-m3` 做 1024 维嵌入，写入 Docker 里的 Redis，再按关键词检索。回答只能根据检索到的原文。默认 PDF 是书中的 `ExplorersGuide.pdf`，问题是 “Where to find treasure chests?”。每次运行都会删索引并重新嵌入，这是为了单文件能跑通；文档不变时，入库做一次即可。同目录还有《系统架构设计师第二版》，不是默认输入 |
+| 个人助理 | `whisper_transcribe.py`、`state_machine.py`、`assistant_ui.py` | faster-whisper `base` 转写。状态机从 START 分类，可回答、追问或打印写邮件动作，不接 Gmail。停在 MORE 时，下一句接在同一段历史上。Gradio 用麦克风录音后走这条链路 |
+| 情感与异步 | `sentiment_invoke.py`、`async_invoke.py` | `logprobs` 把第一个 token 上 positive / negative 的对数概率还原成概率，各 10 条正负评论画 ROC（书中是各 100 条）。20 条上 flash 的 AUC 和准确率都是 1.0000，v4-pro 都是 0.9500，图在 `sentiment_roc.png`。异步示例用 `asyncio.gather` 同时流式写故事和倒数 |
+
+需要第一个 token 就是正文或标签时（情感分类、流式故事），请求里关掉思考，否则先出来的是推理文字。聊天接口仍无状态，多轮由代码自己保存并重发 `messages`。
+
 ## 当前进度
 
 | 文件 | 内容 |
@@ -116,11 +141,14 @@ Cursor 用 ▶ 运行时，若读不到变量：在集成终端里先 `source ~/
 | `第二章/speech_translate_invoke.py` | 法语 mp3（edge-tts）→ faster-whisper 原文转写 / 译成英文 |
 | `第三章/journalist_invoke.py` | 记者助手提示词：角色 + FACTS / TONE / LENGTH / STYLE；`deepseek-flash` |
 | `第三章/transcript_summary_invoke.py` | 读 `transcript.txt`，让模型摘要视频转写文稿 |
+| `第三章/document_summary_invoke.py` | 读 `files/document1.txt`，用 JSON 返回主题和短摘要；`deepseek-flash` |
+| `第三章/sentiment_invoke.py` | 用 logprobs 判亚马逊评论正负，比较 `deepseek-flash` 与 `deepseek-v4-pro` 的 ROC |
+| `第三章/async_invoke.py` | `asyncio.gather` 同时流式写故事和倒数；`deepseek-flash` |
 | `第三章/video_summary_invoke.py` | OpenCV 每 50 帧抽 1 张，`deepseek-flash` 看图写两句摘要 |
 | `第三章/data_service.py` | PDF 分块嵌入后写入 Redis，再按问题做 KNN 向量搜索；模型 `BAAI/bge-m3` |
 | `第三章/intent_service.py` | 从用户问题抽出关键词，不回答问题；`deepseek-flash` |
 | `第三章/response_service.py` | 只根据检索到的事实回答问题；`deepseek-flash` |
-| `第三章/run.py` | 串起嵌入、关键词、Redis 检索和回答 |
+| `第三章/run.py` | 串起嵌入、关键词、Redis 检索和回答；默认 `ExplorersGuide.pdf` |
 | `第三章/whisper_transcribe.py` | 本地 faster-whisper `base` 把音频转成文字 |
 | `第三章/state_machine.py` | 状态机：意图分类、回答、追问，或执行写邮件；停在 MORE 时下一句接在同一段历史上；`deepseek-flash` |
 | `第三章/assistant_ui.py` | Gradio：麦克风 → faster-whisper 转写 → 状态机 |
