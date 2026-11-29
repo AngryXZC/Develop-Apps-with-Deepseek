@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="sky">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>大模型流式问答</title>
+<link rel="stylesheet" href="/static/vendor/katex/katex.min.css" />
+<link rel="stylesheet" href="/static/vendor/highlight/github-dark.min.css" />
+<link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+<div class="app" id="app">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <div class="brand"><span class="brand-dot"></span><span>流式问答</span></div>
+      <button class="icon-btn" id="collapseBtn" title="收起侧栏">&#171;</button>
+    </div>
+
+    <button class="btn-new" id="newChatBtn">＋ 新建对话</button>
+
+    <div class="conv-list" id="convList"></div>
+
+    <div class="sidebar-foot">
+      <button class="ghost-btn" id="saveCurrentBtn">保存当前</button>
+      <button class="ghost-btn" id="saveAllBtn">保存所有</button>
+      <button class="ghost-btn" id="loadBtn">加载历史</button>
+      <input type="file" id="loadFile" accept="application/json,.json" hidden />
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn only-mobile" id="menuBtn">&#9776;</button>
+      <div class="model-chip" id="modelChip">DeepSeek · deepseek-flash</div>
+      <div class="topbar-right">
+        <label class="theme-pick">
+          <span class="theme-label">主题</span>
+          <select id="themeSelect">
+            <option value="sky">天空蓝</option>
+            <option value="dark">暗夜</option>
+            <option value="mint">薄荷绿</option>
+            <option value="violet">紫罗兰</option>
+            <option value="sunset">落日橙</option>
+            <option value="slate">石墨灰</option>
+          </select>
+        </label>
+        <button class="btn-settings" id="settingsBtn">&#9881; 设置</button>
+      </div>
+    </header>
+
+    <section class="chat" id="chat"></section>
+
+    <footer class="composer">
+      <div class="attachments" id="attachments"></div>
+      <div class="composer-box">
+        <div class="composer-tools">
+          <button class="tool-btn" id="imgFileBtn" title="打开本地图片">&#128444;</button>
+          <input type="file" id="imgFile" accept="image/*" multiple hidden />
+          <button class="tool-btn" id="imgUrlBtn" title="输入图片 URL">&#128279;</button>
+          <span class="hint">Enter 发送 / Shift+Enter 换行</span>
+        </div>
+        <textarea id="input" rows="1" placeholder="输入问题，可附加图片…"></textarea>
+        <div class="composer-send">
+          <button class="btn-send" id="sendBtn">发送</button>
+        </div>
+      </div>
+    </footer>
+  </main>
+</div>
+
+<div class="modal-mask" id="settingsMask" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <h2>设置</h2>
+      <button class="icon-btn" id="closeSettings">&#10005;</button>
+    </div>
+    <div class="modal-body">
+      <label class="field">
+        <span>模型厂商</span>
+        <select id="providerSelect"></select>
+      </label>
+      <label class="field">
+        <span>Base URL</span>
+        <input id="urlInput" placeholder="https://api.deepseek.com" spellcheck="false" />
+      </label>
+      <label class="field">
+        <span>Model Name</span>
+        <input id="modelInput" placeholder="deepseek-flash" spellcheck="false" />
+      </label>
+      <label class="field">
+        <span>API Key</span>
+        <input id="keyInput" type="password" placeholder="sk-..." autocomplete="off" />
+      </label>
+      <p class="tip" id="keyTip"></p>
+      <label class="switch-row">
+        <input type="checkbox" id="thinkingToggle" checked />
+        <span>开启思考模式（展示思维链）</span>
+      </label>
+      <div class="test-row">
+        <button class="ghost-btn" id="testBtn">测试连接</button>
+        <span class="test-result" id="testResult"></span>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="ghost-btn" id="cancelSettings">取消</button>
+      <button class="btn-primary" id="saveSettings">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="urlMask" hidden>
+  <div class="modal small">
+    <div class="modal-head">
+      <h2>图片 URL</h2>
+      <button class="icon-btn" id="closeUrl">&#10005;</button>
+    </div>
+    <div class="modal-body">
+      <label class="field">
+        <span>图片地址</span>
+        <input id="imgUrlInput" placeholder="https://example.com/a.png" spellcheck="false" />
+      </label>
+      <p class="tip">支持 http / https，图片需可公开访问。添加后会先预览。</p>
+    </div>
+    <div class="modal-foot">
+      <button class="ghost-btn" id="cancelUrl">取消</button>
+      <button class="btn-primary" id="confirmUrl">添加</button>
+    </div>
+  </div>
+</div>
+
+<script src="/static/vendor/markdown-it/markdown-it.min.js"></script>
+<script src="/static/vendor/katex/katex.min.js"></script>
+<script src="/static/vendor/katex/contrib/auto-render.min.js"></script>
+<script src="/static/vendor/highlight/highlight.min.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

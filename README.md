@@ -4,6 +4,8 @@
 
 按书中章节练习 OpenAI 兼容 API（当前用 DeepSeek），边读边写、边跑边记。第二章、第三章示例已可运行。
 
+`ai应用工程师培训/` 是 AI 应用工程师培训期间的练习目录，和书中章节示例分开。
+
 每日小结写在 Notion：[第二章深入了解 OpenAI API](https://app.notion.com/p/3e42386ee733810ab729f2477c342af2)（父页面「大模型应用极简入门」）。仓库里不再放 `笔记/`。
 
 ## 环境
@@ -55,6 +57,7 @@ python -m pip install openai tiktoken sentence-transformers funasr kaldi-native-
 ```text
 ai_code_project/
 ├── README.md
+├── ai应用工程师培训/     # AI 应用工程师培训期间的练习
 ├── 图片/                 # 本地视觉示例用图（项目根）
 │   ├── 百度图片_龙.png
 │   └── 百度图片_青龙.png
@@ -152,6 +155,9 @@ Cursor 用 ▶ 运行时，若读不到变量：在集成终端里先 `source ~/
 | `第三章/whisper_transcribe.py` | 本地 faster-whisper `base` 把音频转成文字 |
 | `第三章/state_machine.py` | 状态机：意图分类、回答、追问，或执行写邮件；停在 MORE 时下一句接在同一段历史上；`deepseek-flash` |
 | `第三章/assistant_ui.py` | Gradio：麦克风 → faster-whisper 转写 → 状态机 |
+| `ai应用工程师培训/deepseek_chat_ui.py` | Gradio 多轮对话：文字和图片，可切换 `deepseek-flash` / `deepseek-v4-pro`，思考过程留在页面上 |
+| `ai应用工程师培训/大模型流式问答Web/` | FastAPI 流式多模态问答页：设置多家模型、图片 URL/本地图、历史 JSON、天空蓝等主题 |
+| `ai应用工程师培训/` | AI 应用工程师培训期间的练习目录，与书中第二、三章示例分开 |
 
 图像 API（生成 / 编辑 / 变体）记在 Notion，没有示例脚本。OpenAI 现用 `gpt-image-2.5-flare` 与 `gpt-image-2.5-sunburst`，书上的 DALL·E 已从 API 下线。
 

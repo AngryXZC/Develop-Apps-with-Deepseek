@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="sky">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>多模态流式问答</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230284c7'/%3E%3Cpath d='M32 10l5 15 15 5-15 5-5 15-5-15-15-5 15-5z' fill='white'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/static/vendor/katex.min.css" />
+  <link rel="stylesheet" href="/static/vendor/highlight.min.css" />
+  <link rel="stylesheet" href="/static/css/themes.css" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9L12 2.5z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.34 1.87l.06.06a2 2 0 11-2.83 2.83l-.06-.06A1.7 1.7 0 0015 19.4a1.7 1.7 0 00-1 1.56V21a2 2 0 11-4 0v-.09A1.7 1.7 0 009 19.4a1.7 1.7 0 00-1.87.34l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.7 1.7 0 004.6 15a1.7 1.7 0 00-1.56-1H3a2 2 0 110-4h.09A1.7 1.7 0 004.6 9a1.7 1.7 0 00-.34-1.87l-.06-.06a2 2 0 112.83-2.83l.06.06A1.7 1.7 0 009 4.6a1.7 1.7 0 001-1.56V3a2 2 0 114 0v.09A1.7 1.7 0 0015 4.6a1.7 1.7 0 001.87-.34l.06-.06a2 2 0 112.83 2.83l-.06.06A1.7 1.7 0 0019.4 9v.01a1.7 1.7 0 001.56 1H21a2 2 0 110 4h-.09a1.7 1.7 0 00-1.51 1z"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5-9 9"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.07 0l3-3A5 5 0 0013 2.93l-1.7 1.7"/><path d="M14 11a5 5 0 00-7.07 0l-3 3A5 5 0 0011 21.07l1.7-1.7"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5L4 12z"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L8 8m4-4l4 4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9.5 4.5A3 3 0 006 7.5 3 3 0 004 10.3a3 3 0 001.4 2.5A3 3 0 006 18a3 3 0 003.5 2.5V4.5zM14.5 4.5A3 3 0 0118 7.5a3 3 0 012 2.8 3 3 0 01-1.4 2.5A3 3 0 0118 18a3 3 0 01-3.5 2.5V4.5z"/><path d="M12 3v18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18h1.5a2 2 0 001.7-3 2 2 0 011.7-3H19a2 2 0 002-2A9 9 0 0012 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></symbol>
+    <symbol id="i-sidebar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+  </svg>
+
+  <div class="app" id="app">
+    <!-- ================= 左侧栏 ================= -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="brand">
+          <div class="brand-mark"><svg><use href="#i-spark"/></svg></div>
+          <div class="brand-text"><strong>多模态问答</strong><span>Multimodal Chat</span></div>
+          <button class="icon-btn sidebar-collapse" id="sidebarCollapse" title="收起侧边栏"><svg><use href="#i-sidebar"/></svg></button>
+        </div>
+        <button class="new-chat-btn" id="newChatBtn"><svg><use href="#i-plus"/></svg><span>开启新对话</span></button>
+        <div class="search-box"><svg><use href="#i-search"/></svg><input id="historySearch" type="search" placeholder="搜索历史对话..." autocomplete="off" /></div>
+      </div>
+
+      <div class="history-head"><span>历史对话</span><span class="history-count" id="historyCount">0</span></div>
+      <div class="conversation-list" id="conversationList"></div>
+
+      <div class="sidebar-bottom">
+        <div class="theme-row">
+          <span class="theme-label"><svg><use href="#i-palette"/></svg> 主题</span>
+          <select id="themeSelect" class="theme-select" aria-label="颜色主题"></select>
+        </div>
+        <div class="history-actions">
+          <button class="soft-btn" id="saveCurrentBtn" title="导出当前对话为 JSON"><svg><use href="#i-download"/></svg><span>保存当前</span></button>
+          <button class="soft-btn" id="saveAllBtn" title="导出全部对话为 JSON"><svg><use href="#i-download"/></svg><span>保存全部</span></button>
+          <button class="soft-btn" id="loadBtn" title="从 JSON 文件加载历史对话"><svg><use href="#i-upload"/></svg><span>加载历史</span></button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ================= 主区域 ================= -->
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn show-sidebar" id="showSidebarBtn" title="展开侧边栏"><svg><use href="#i-sidebar"/></svg></button>
+        <div class="model-badge"><span class="model-dot"></span><span id="currentModelName">deepseek-flash</span><span class="provider-name" id="currentProviderName">DeepSeek</span></div>
+        <label class="thinking-toggle" title="开启后模型会先输出思考过程">
+          <svg><use href="#i-brain"/></svg><span>思考模式</span>
+          <input type="checkbox" id="thinkingToggle" checked /><span class="switch"></span>
+        </label>
+        <div class="topbar-spacer"></div>
+        <span class="status-chip" id="statusChip"><span class="status-dot"></span>就绪</span>
+        <button class="settings-btn" id="settingsBtn"><svg><use href="#i-gear"/></svg><span>设置</span></button>
+      </header>
+
+      <div class="messages" id="messages">
+        <div class="empty-state" id="emptyState">
+          <div class="empty-logo"><svg><use href="#i-spark"/></svg></div>
+          <h1>有什么可以帮你的？</h1>
+          <p>支持文字、图片 URL 与本地图片，思考过程与答案分开呈现。</p>
+          <div class="suggestions">
+            <button class="suggestion" data-text="用一句话解释什么是多模态大模型">✦ 什么是多模态大模型</button>
+            <button class="suggestion" data-text="请推导二次函数求根公式，用 LaTeX 写出公式">∑ 用 LaTeX 推导公式</button>
+            <button class="suggestion" data-text="请描述并分析我上传的图片内容">▣ 分析一张图片</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="composer-wrap">
+        <div class="composer" id="composer">
+          <div class="attachments" id="attachments"></div>
+          <div class="url-input-row" id="urlInputRow" hidden>
+            <input type="url" id="imageUrlInput" placeholder="粘贴图片 URL（http/https），回车添加" />
+            <button class="small-btn primary" id="addImageUrlBtn">添加</button>
+            <button class="small-btn" id="cancelImageUrlBtn">取消</button>
+          </div>
+          <textarea id="promptInput" rows="2" placeholder="输入问题，可同时上传图片…（Enter 发送，Shift+Enter 换行）"></textarea>
+          <div class="composer-toolbar">
+            <div class="toolbar-left">
+              <button class="tool-btn" id="uploadImageBtn" title="打开本地图片"><svg><use href="#i-image"/></svg><span>打开图片</span></button>
+              <button class="tool-btn" id="inputUrlBtn" title="输入图片 URL"><svg><use href="#i-link"/></svg><span>图片 URL</span></button>
+              <span class="attach-hint" id="attachHint"></span>
+            </div>
+            <div class="toolbar-right">
+              <span class="shortcut-hint">Enter 发送 · Shift+Enter 换行</span>
+              <button class="send-btn" id="sendBtn"><span id="sendLabel">发送</span><svg id="sendIcon"><use href="#i-send"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <div class="footer-note">内容由所选大模型生成，请自行核实重要信息 · 历史对话保存在本机浏览器</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ================= 设置弹窗 ================= -->
+  <div class="modal-mask" id="settingsModal" hidden>
+    <div class="modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-header">
+        <div><h2 id="settingsTitle">设置</h2><p>选择模型服务商并填写接口信息，修改后自动保存在本机。</p></div>
+        <button class="icon-btn" id="closeSettingsBtn" title="关闭"><svg><use href="#i-close"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-section">
+          <label class="section-label">模型服务商</label>
+          <div class="provider-grid" id="providerGrid"></div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-field full">
+            <label for="baseUrlInput">接口地址 URL</label>
+            <input id="baseUrlInput" type="text" spellcheck="false" placeholder="https://api.deepseek.com" />
+            <small>OpenAI 兼容服务填根地址；Anthropic 填 /v1；Gemini 填 /v1beta。</small>
+          </div>
+          <div class="form-field">
+            <label for="modelInput">模型名称 ModelName</label>
+            <input id="modelInput" type="text" spellcheck="false" placeholder="deepseek-flash" />
+            <small>DeepSeek 默认 deepseek-flash（非 deepseek-chat/reasoner）。</small>
+          </div>
+          <div class="form-field">
+            <label for="apiStyleSelect">接口协议</label>
+            <select id="apiStyleSelect">
+              <option value="openai">OpenAI 兼容（Chat Completions）</option>
+              <option value="anthropic">Anthropic Messages</option>
+              <option value="gemini">Google Gemini generateContent</option>
+            </select>
+            <small>不确定时保持默认 OpenAI 兼容。</small>
+          </div>
+          <div class="form-field full">
+            <label for="apiKeyInput">API Key</label>
+            <div class="input-with-button">
+              <input id="apiKeyInput" type="password" spellcheck="false" placeholder="sk-..." autocomplete="off" />
+              <button class="small-btn" id="toggleKeyBtn">显示</button>
+            </div>
+            <small>默认读取项目根目录 .env 中的 Key；此处修改仅保存在当前浏览器。</small>
+          </div>
+          <div class="form-field full">
+            <label for="thinkingParamsInput">思考模式附加参数（JSON，高级）</label>
+            <textarea id="thinkingParamsInput" rows="2" spellcheck="false" placeholder='{"thinking":{"type":"enabled"},"reasoning_effort":"high"}'></textarea>
+            <small>留空表示使用该服务商预设参数；填 {} 表示不发送任何思考参数。</small>
+          </div>
+        </div>
+
+        <div class="test-row">
+          <button class="test-btn" id="testConnectionBtn"><svg><use href="#i-check"/></svg><span>测试连接</span></button>
+          <div class="test-result" id="testResult">尚未测试</div>
+        </div>
+        <p class="preset-note" id="presetNote"></p>
+      </div>
+      <div class="modal-footer">
+        <button class="soft-btn" id="resetSettingsBtn">恢复默认</button>
+        <div class="footer-right"><button class="soft-btn" id="cancelSettingsBtn">取消</button><button class="primary-btn" id="saveSettingsBtn">保存设置</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 图片预览 -->
+  <div class="modal-mask" id="previewModal" hidden>
+    <div class="modal preview-modal" role="dialog" aria-modal="true">
+      <button class="icon-btn preview-close" id="closePreviewBtn" title="关闭"><svg><use href="#i-close"/></svg></button>
+      <img id="previewImage" alt="图片预览" />
+      <div class="preview-caption" id="previewCaption"></div>
+    </div>
+  </div>
+
+  <!-- 删除确认 -->
+  <div class="modal-mask" id="confirmModal" hidden>
+    <div class="modal confirm-modal" role="dialog" aria-modal="true">
+      <h3 id="confirmTitle">确认操作</h3>
+      <p id="confirmText"></p>
+      <div class="modal-footer"><button class="soft-btn" id="confirmCancelBtn">取消</button><button class="danger-btn" id="confirmOkBtn">删除</button></div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <input type="file" id="imageFileInput" accept="image/*" multiple hidden />
+  <input type="file" id="historyFileInput" accept=".json,application/json" hidden />
+
+  <script src="/static/vendor/marked.min.js"></script>
+  <script src="/static/vendor/katex.min.js"></script>
+  <script src="/static/vendor/highlight.min.js"></script>
+  <script src="/static/vendor/purify.min.js"></script>
+  <script src="/static/js/markdown.js"></script>
+  <script src="/static/js/history.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

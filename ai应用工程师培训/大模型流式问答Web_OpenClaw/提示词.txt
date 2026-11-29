@@ -1,0 +1,70 @@
+当前工作目录：/Users/xzc/Documents/ai_code_project/ai应用工程师培训/大模型流式问答Web_OpenClaw
+
+1、请阅读以下链接，了解使用openai的接口，完成大模型调用的能力，包括“问答”“基于图像的问答”“多轮问答”。
+https://api-docs.deepseek.com/zh-cn/guides/thinking_mode/
+
+https://api-docs.deepseek.com/zh-cn/guides/multi_round_chat/
+
+https://api-docs.deepseek.com/zh-cn/guides/vision/
+
+2、请完成基于Web页面的多模态大模型的问答，用户可以输入文字和(或)图片（支持URL和本地图片），调用某多模态大模型，流式输出答案。默认开启思考模式。
+
+3、页面右上角有“设置”按钮，可以设置支持的大模型，包括：DeepSeek/Kimi/GLM/Qwen/Minimax/Step/Mimo/Longcat/doubao/ERNIE/Claude/GPT/Gemini/Grok/MuseSpark/Minstral/自定义。当选择大模型后，可以继续输入URL、ModelName、API Key。其中，URL和ModelName应该有默认值。如：DeepSeek的URL和ModelName的默认值是分别是：https://api.deepseek.com、deepseek-flash（不是deepseek-chat/deepseek-reasoner）。增加“测试连接”按钮，可以测试APIKey是否正确。
+
+4、Web页面上，用户能够输入文本和图像。对于图像，要有打开图片、输入URL、预览等基本功能。
+
+5、大模型的输出默认包括thinking和answer，要使用不同的颜色背景和文字大小用于区分。
+
+6、大模型默认输出是Markdown，因此，页面要能够解析Markdown（包括Latex）。
+
+7、Web页面的设计可参考经典的DeepSeek/Kimi/豆包 等的设计，在左侧有历史对话。用户可以点击历史对话、保存当前对话、保存所有对话、加载历史对话，建议历史对话的格式为json。
+
+8、页面支持多种颜色主题，默认是天空蓝。
+
+9、在当前目录有“.env”文件，其中有DeepSeek的真实可用APIKey。请在完成上述功能代码时，要进行充分的测试。
+
+10、代码完成后，书写README.md，描述使用的前端后端技术、该代码的使用方式等。
+
+
+------------------------
+
+
+当前工作目录：`D:\Python\11.VibeCoding\大模型流式问答Web`
+
+请在该目录下完成一个基于 Web 页面的多模态大模型流式问答应用。请先理解整体目标，再按以下要求实现，确保功能完整、可运行，并进行充分测试。
+
+1. 请阅读以下文档，了解如何通过 OpenAI 兼容接口调用大模型，并掌握“文本问答”“基于图像的问答”“多轮问答”等能力：
+   - https://api-docs.deepseek.com/zh-cn/guides/thinking_mode/
+   - https://api-docs.deepseek.com/zh-cn/guides/multi_round_chat/
+   - https://api-docs.deepseek.com/zh-cn/guides/vision/
+
+2. 实现基于 Web 页面的多模态大模型问答功能：
+   - 用户可输入文字和/或图片；
+   - 图片支持 URL 和本地图片；
+   - 调用多模态大模型并以流式方式输出答案；
+   - 默认开启思考模式。
+
+3. 页面右上角提供“设置”按钮，用于配置所支持的大模型。模型列表包括：
+   DeepSeek / Kimi / GLM / Qwen / Minimax / Step / Mimo / Longcat / doubao / ERNIE / Claude / GPT / Gemini / Grok / MuseSpark / Minstral / 自定义。
+   - 选择模型后，用户可继续输入 URL、ModelName、API Key；
+   - URL 和 ModelName 应提供默认值；
+   - 例如 DeepSeek 的 URL 默认值为 `https://api.deepseek.com`，ModelName 默认值为 `deepseek-flash`，不要使用 `deepseek-chat` 或 `deepseek-reasoner` 作为默认值；
+   - 增加“测试连接”按钮，用于测试 API Key 是否正确。
+
+4. Web 页面应支持用户输入文本和图像。对于图像，至少提供打开图片、输入图片 URL、预览等基本功能。
+
+5. 大模型输出默认包括 thinking 和 answer 两部分，需使用不同的背景颜色和文字大小进行明显区分。
+
+6. 大模型默认输出 Markdown，因此页面需要能够解析 Markdown，并支持 LaTeX 渲染。
+
+7. Web 页面设计可参考经典的 DeepSeek / Kimi / 豆包等产品设计：
+   - 左侧显示历史对话；
+   - 用户可以开启新的历史对话、保存当前对话、保存所有对话、加载历史对话；
+   - 建议历史对话使用 JSON 格式保存。
+
+8. 页面支持多种颜色主题，默认主题为天空蓝。
+
+9. 当前目录下存在 `.env` 文件，其中包含 DeepSeek 的真实可用 API Key。完成上述功能代码时，请使用该配置进行充分测试。
+
+10. 代码完成后，编写 `README.md`，说明所使用的前端和后端技术、项目使用方式等内容。
+

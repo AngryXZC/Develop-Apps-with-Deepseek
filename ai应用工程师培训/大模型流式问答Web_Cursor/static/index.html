@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>流式问答</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css" />
+</head>
+<body data-theme="sky">
+  <aside class="sidebar">
+    <div class="brand">流式问答</div>
+    <button type="button" id="new-chat" class="primary">新对话</button>
+    <div id="history" class="history"></div>
+    <div class="side-actions">
+      <button type="button" id="save-one">保存当前对话</button>
+      <button type="button" id="save-all">保存所有对话</button>
+      <button type="button" id="load-btn">加载历史对话</button>
+      <input id="load-file" type="file" accept="application/json,.json" hidden />
+    </div>
+    <label class="theme-pick">主题
+      <select id="theme">
+        <option value="sky">天空蓝</option>
+        <option value="ink">墨蓝</option>
+        <option value="paper">暖纸</option>
+        <option value="pine">松绿</option>
+      </select>
+    </label>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <h1 id="chat-title">新对话</h1>
+      <button type="button" id="open-settings">设置</button>
+    </header>
+    <section id="messages" class="messages" aria-live="polite"></section>
+    <form id="composer" class="composer">
+      <div id="previews" class="previews"></div>
+      <textarea id="input" rows="3" placeholder="输入问题，可附带图片"></textarea>
+      <div class="composer-tools">
+        <button type="button" id="pick-image">打开图片</button>
+        <input id="file" type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden />
+        <input id="image-url" type="url" placeholder="图片 URL，http(s)" />
+        <button type="button" id="add-url">添加 URL</button>
+        <label class="think-toggle"><input id="thinking" type="checkbox" checked /> 思考模式</label>
+        <button type="submit" id="send" class="primary">发送</button>
+        <button type="button" id="stop" class="danger" hidden>停止</button>
+      </div>
+    </form>
+  </main>
+
+  <dialog id="settings">
+    <form method="dialog" id="settings-form">
+      <header>
+        <h2>模型设置</h2>
+        <button type="button" id="close-settings" aria-label="关闭">×</button>
+      </header>
+      <label>大模型
+        <select id="provider"></select>
+      </label>
+      <label>URL
+        <input id="base-url" type="url" autocomplete="off" />
+      </label>
+      <label>ModelName
+        <input id="model-name" type="text" autocomplete="off" />
+      </label>
+      <label>API Key
+        <input id="api-key" type="password" autocomplete="off" placeholder="DeepSeek 留空则使用本目录 .env" />
+      </label>
+      <p id="provider-note" class="note"></p>
+      <div class="settings-actions">
+        <button type="button" id="test-connection">测试连接</button>
+        <button type="submit" class="primary" value="save">保存</button>
+      </div>
+      <p id="test-result" class="note" role="status"></p>
+    </form>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
