@@ -109,8 +109,13 @@ def the_prompt_maker(
 
 
 if __name__ == "__main__":
+
+    '''基于用户反馈的迭代优化提示词'''
+    # prompt = promptor(
+    #     "Give me a suggestion for the main course for today's lunch.",
+    #     max_nb_iter=3)
     prompt = promptor(
-        "Give me a suggestion for the main course for today's lunch.",
+        "给我一个今天午餐的建议，接下来的提问使用中文提问",
         max_nb_iter=3)
     res = chat_completion(prompt)
     print(res)

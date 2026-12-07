@@ -31,6 +31,8 @@ def chat_completion(prompt, model="deepseek-flash", temperature=0, response_form
 
 
 if __name__ == "__main__":
+
+    ##使用上下文细节填充提示词
     # prompt = """
     # Context: I do 2 hours of sport a day. I am vegetarian, and I don't
     # like green vegetables. I am conscientious about eating healthily.
@@ -38,8 +40,10 @@ if __name__ == "__main__":
     # """
     # print(chat_completion(prompt))
 
+    # 简短的提示词
     # print(chat_completion("Give me a suggestion for a main course for today's lunch."))
     
+    #上下文引导模型进行思考，提升回答质量
     # prompt = """
     # Context: I do 2 hours of sport a day. I am vegetarian, and I don't
     # like green vegetables. I am conscientious about eating healthily.
@@ -50,6 +54,7 @@ if __name__ == "__main__":
     # """
     # print(chat_completion(prompt))
 
+    # 使用表格格式化输出
     # prompt = """
     #     Context: I do 2 hours of sport a day. I am vegetarian, and I don't like green vegetables. I am conscientious about eating healthily.
     #     Task: Give me a suggestion for a main course for today's lunch. With this suggestion, I also want a table with two columns where each row contains an ingredient from the main course.
@@ -58,6 +63,7 @@ if __name__ == "__main__":
     #     """
     # print(chat_completion(prompt))
 
+    # 使用角色引导模型进行思考,同时使用角色，和上下文可以增强对模型输出的控制
     # prompt = """
     # Role: You are a nutritionist designing healthy diets for highperformance athletes. You take into account the nutrition needed for a good recovery.
     # Context: I do 2 hours of sport a day. I am vegetarian, and I don't like green vegetables. I am conscientious about eating healthily.
@@ -65,5 +71,22 @@ if __name__ == "__main__":
     # """
     # print(chat_completion(prompt))
 
-    prompt = "How much is 369 * 1235?"
-    print(chat_completion(prompt))
+
+
+    # 以前的模型不擅长计算
+    # prompt = "How much is 369 * 1235?"
+    # print(chat_completion(prompt))
+
+    ## 零样本思维链策略，让模型在推理时一步一步地进行推理（chain of thought）
+
+    # prompt = "How much is 369 * 1235 ? Let's think step by step."
+    # print(chat_completion(prompt))
+
+    # 格式化输出
+    prompt = """
+    Give a JSON output with 5 names of animals. The output must be accepted
+    by json.loads.
+    """
+    res=chat_completion(prompt,
+        response_format={"type": "json_object"})
+    print(res)

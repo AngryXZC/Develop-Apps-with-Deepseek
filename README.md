@@ -6,7 +6,7 @@
 
 `ai应用工程师培训/` 是 AI 应用工程师培训期间的练习目录，和书中章节示例分开。
 
-每日小结写在 Notion，父页面「大模型应用极简入门」：[第二章深入了解 OpenAI API](https://app.notion.com/p/3e42386ee733810ab729f2477c342af2)、[第三章 构建应用](https://app.notion.com/p/42c2386ee73381d8afadca88b5330cab)、[第四章 提示工程](https://app.notion.com/p/42c2386ee7338161b947e91cf395ad2d)。仓库里不再放 `笔记/`。
+每日小结写在 Notion，父页面「大模型应用极简入门」：[第二章深入了解 OpenAI API](https://app.notion.com/p/3e42386ee733810ab729f2477c342af2)、[第三章 构建应用](https://app.notion.com/p/42c2386ee73381d8afadca88b5330cab)、[第四章 OpenAI 高级 LLM 集成策略](https://app.notion.com/p/42c2386ee7338161b947e91cf395ad2d)。仓库里不再放 `笔记/`。
 
 ## 环境
 
@@ -135,15 +135,17 @@ Cursor 用 ▶ 运行时，若读不到变量：在集成终端里先 `source ~/
 
 ## 第四章小结
 
-第四章是提示工程。模型仍是 `deepseek-flash`，密钥仍是环境变量 `DEEPSEEK_API_CODE_KEY`。`chat_completion` 把一整段提示词放进一条 user 消息，关掉思考后返回正文。书上默认温度是 0；`deepseek-flash` 在非思考模式下会忽略传入的 temperature。
+第四章是 OpenAI 高级 LLM 集成策略。目前做到 4.1 提示工程。模型仍是 `deepseek-flash`，密钥仍是环境变量 `DEEPSEEK_API_CODE_KEY`。`chat_completion` 把一整段提示词放进一条 user 消息，关掉思考后返回正文。书上默认温度是 0；`deepseek-flash` 在非思考模式下会忽略传入的 temperature。
 
 | 一块 | 脚本 | 实际跑法 |
 |------|------|----------|
-| 单轮封装 | `chat_completion.py` | 一段提示词进，模型文字出。笛卡尔那句补成 “I think, therefore I am”，措辞和书里的 GPT-4 不同。`369 * 1235` 这次分步算出 455715 |
+| 单轮封装 | `chat_completion.py` | 一段提示词进，模型文字出。笛卡尔那句补成 “I think, therefore I am”，措辞和书里的 GPT-4 不同 |
 | 角色、上下文、任务 | 同一文件里注释保留的午餐示例 | 写上素食、每天运动两小时、不吃绿叶菜后，给出鹰嘴豆红薯咖喱和做法。让模型先提问、不要直接做任务时，它列出了运动强度、蛋白质、过敏等十个问题。加上食材克数表、不要做法后，返回咖喱配藜麦的克数表。再加上营养师角色后，返回豆腐鹰嘴豆能量碗和克数表 |
-| 迭代改提示词 | `promptor.py` | 审查者打分，提问者用 JSON 问最多 4 个问题，提示词生成者重写。不再使用 `gpt-4-1106-preview`。提示词里仍把 Promptor 和 GPT 写成两个实体。一次交互回答清真、手头有番茄、亚洲菜、工作日快手，第一轮就保留，模型推荐番茄炒蛋 |
+| 零样本思维链 | 同一文件 | `369 * 1235` 直接问，拆成 1000、200、30、5，得 455715。加上 “Let's think step by step” 后改成 1200 加 35，结果仍是 455715。书中论文是 [Large Language Models are Zero-Shot Reasoners](https://arxiv.org/abs/2205.11916)。少样本那篇是 [Language Models are Few-Shot Learners](https://arxiv.org/abs/2005.14165) |
+| JSON 输出 | 同一文件，当前入口 | 要 5 个动物名，输出须能被 `json.loads` 接受，并传 `response_format=json_object`。模型名用默认 `deepseek-flash`。写成 `gpt-4-1106-preview` 时 DeepSeek 返回 400 |
+| 迭代改提示词 | `promptor.py` | 审查者打分，提问者用 JSON 问最多 4 个问题，提示词生成者重写。提示词里仍把 Promptor 和 GPT 写成两个实体。一次回答清真、番茄、亚洲菜、工作日快手，推荐番茄炒蛋。一次回答素食、番茄、10 分钟、只给自己做，推荐番茄白芸豆快炒。一次用中文要求 10 块以内且能吃饱，生成的提示词把预算写成 30 元，表格给出黄焖鸡、兰州牛肉面和盒饭 |
 
-书中的提示词合集 awesome-chatgpt-prompts 现已改名为 [prompts.chat](https://github.com/f/prompts.chat)。
+书中的提示词合集 awesome-chatgpt-prompts 现已改名为 [prompts.chat](https://github.com/f/prompts.chat)。译者注里的 [promptfoo](https://www.promptfoo.dev/docs/intro/) 用来并排测试提示词，[DSPy](https://dspy.ai/) 用声明式模块写程序再按指标改提示词。这两处没有本地脚本。
 
 ## 当前进度
 
@@ -172,7 +174,7 @@ Cursor 用 ▶ 运行时，若读不到变量：在集成终端里先 `source ~/
 | `第三章/whisper_transcribe.py` | 本地 faster-whisper `base` 把音频转成文字 |
 | `第三章/state_machine.py` | 状态机：意图分类、回答、追问，或执行写邮件；停在 MORE 时下一句接在同一段历史上；`deepseek-flash` |
 | `第三章/assistant_ui.py` | Gradio：麦克风 → faster-whisper 转写 → 状态机 |
-| `第四章/chat_completion.py` | 提示工程用的单轮封装：一段提示词进，模型文字出；默认 `deepseek-flash`、温度 0 |
+| `第四章/chat_completion.py` | 4.1 提示工程的单轮封装：角色、上下文、任务、思维链和 JSON；默认 `deepseek-flash`、温度 0 |
 | `第四章/promptor.py` | 审查者、提问者、提示词生成者轮流改提示词；提问者返回 JSON；`deepseek-flash` |
 | `ai应用工程师培训/deepseek_chat_ui.py` | Gradio 多轮对话：文字和图片，可切换 `deepseek-flash` / `deepseek-v4-pro`，思考过程留在页面上 |
 | `ai应用工程师培训/大模型流式问答Web/` | FastAPI 流式多模态问答页：设置多家模型、图片 URL/本地图、历史 JSON、天空蓝等主题 |
