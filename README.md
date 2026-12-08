@@ -46,12 +46,15 @@ python 第三章/state_machine.py
 python 第三章/assistant_ui.py
 python 第四章/chat_completion.py
 python 第四章/promptor.py
+python 第四章/finetune/run_finetune.py --submit
+python 第四章/finetune/call_model.py
+python 第四章/finetune/plot_loss.py
 ```
 
 不要用 Homebrew 的 `pip3` 往系统 Python 装包。应在已激活的 `ai_code` 里：
 
 ```bash
-python -m pip install openai tiktoken sentence-transformers funasr kaldi-native-fbank edge-tts faster-whisper opencv-python pypdf redis gradio matplotlib
+python -m pip install openai dashscope tiktoken sentence-transformers funasr kaldi-native-fbank edge-tts faster-whisper opencv-python pypdf redis gradio matplotlib
 ```
 
 ### 目录结构
@@ -100,7 +103,13 @@ ai_code_project/
         └── test.mp4
 └── 第四章/               # 第 4 章代码
     ├── chat_completion.py
-    └── promptor.py
+    ├── promptor.py
+    └── finetune/
+        ├── train.jsonl       # 千问 SFT 训练集，29 条
+        ├── valid.jsonl       # 验证集，9 条
+        ├── run_finetune.py   # 上传 JSONL 并提交 qwen3-8b LoRA
+        ├── call_model.py     # 调用已部署的微调模型
+        └── plot_loss.py      # 从任务日志画训练损失和验证损失
 ```
 
 本地图片路径由脚本用「项目根 / 图片 / …」解析（`Path(__file__).parent.parent / "图片"`），因此请在**项目根**执行 `python 第二章/...`，或从任意 cwd 运行均可（不依赖当前工作目录）。
@@ -111,13 +120,14 @@ ai_code_project/
 
 ```bash
 export DEEPSEEK_API_CODE_KEY='你的密钥'
+export DASHSCOPE_API_KEY='你的百炼密钥'
 ```
 
 macOS（zsh）长期生效：把上面这行加到 `~/.zshrc`，然后 `source ~/.zshrc`。
 
 Cursor 用 ▶ 运行时，若读不到变量：在集成终端里先 `source ~/.zshrc`，或重启 Cursor。
 
-密钥在 [DeepSeek 开放平台](https://platform.deepseek.com/api_keys) 创建。
+DeepSeek 密钥在 [DeepSeek 开放平台](https://platform.deepseek.com/api_keys) 创建。百炼密钥在阿里云百炼控制台创建，给 `第四章/finetune/` 里的脚本用。
 
 ## 第三章小结
 
@@ -176,6 +186,7 @@ Cursor 用 ▶ 运行时，若读不到变量：在集成终端里先 `source ~/
 | `第三章/assistant_ui.py` | Gradio：麦克风 → faster-whisper 转写 → 状态机 |
 | `第四章/chat_completion.py` | 4.1 提示工程的单轮封装：角色、上下文、任务、思维链和 JSON；默认 `deepseek-flash`、温度 0 |
 | `第四章/promptor.py` | 审查者、提问者、提示词生成者轮流改提示词；提问者返回 JSON；`deepseek-flash` |
+| `第四章/finetune/` | 千问聊天微调：`train.jsonl` 29 条、`valid.jsonl` 9 条。`run_finetune.py --submit` 对 `qwen3-8b` 做 LoRA（`efficient_sft`），批次 8，不开混合数据。`ft-202612081030-ded7` 因验证集 6 条小于批次而失败。`ft-202612081055-2373` 于 2026-12-08 训练成功，消耗 7983 Token，产出模型 `qwen3-8b-ft-202612081055-2373`。再跑一次会再扣一次训练费。该模型已按 Token 部署，`call_model.py` 用模型 Code `qwen3-8b-5a8218013e68` 调用。`plot_loss.py` 从任务日志画出 12 步的训练损失和验证损失，图在 `loss.png` |
 | `ai应用工程师培训/deepseek_chat_ui.py` | Gradio 多轮对话：文字和图片，可切换 `deepseek-flash` / `deepseek-v4-pro`，思考过程留在页面上 |
 | `ai应用工程师培训/大模型流式问答Web/` | FastAPI 流式多模态问答页：设置多家模型、图片 URL/本地图、历史 JSON、天空蓝等主题 |
 | `ai应用工程师培训/` | AI 应用工程师培训期间的练习目录，与书中第二、三、四章示例分开 |
