@@ -145,7 +145,7 @@ DeepSeek 密钥在 [DeepSeek 开放平台](https://platform.deepseek.com/api_key
 
 ## 第四章小结
 
-第四章是 OpenAI 高级 LLM 集成策略。目前做到 4.1 提示工程。模型仍是 `deepseek-flash`，密钥仍是环境变量 `DEEPSEEK_API_CODE_KEY`。`chat_completion` 把一整段提示词放进一条 user 消息，关掉思考后返回正文。书上默认温度是 0；`deepseek-flash` 在非思考模式下会忽略传入的 temperature。
+第四章是 OpenAI 高级 LLM 集成策略。目前做到 4.1 提示工程和 4.2 微调。4.1 的模型仍是 `deepseek-flash`，密钥是 `DEEPSEEK_API_CODE_KEY`。4.2 用百炼千问，密钥是 `DASHSCOPE_API_KEY`。`chat_completion` 把一整段提示词放进一条 user 消息，关掉思考后返回正文。书上默认温度是 0；`deepseek-flash` 在非思考模式下会忽略传入的 temperature。
 
 | 一块 | 脚本 | 实际跑法 |
 |------|------|----------|
@@ -186,7 +186,7 @@ DeepSeek 密钥在 [DeepSeek 开放平台](https://platform.deepseek.com/api_key
 | `第三章/assistant_ui.py` | Gradio：麦克风 → faster-whisper 转写 → 状态机 |
 | `第四章/chat_completion.py` | 4.1 提示工程的单轮封装：角色、上下文、任务、思维链和 JSON；默认 `deepseek-flash`、温度 0 |
 | `第四章/promptor.py` | 审查者、提问者、提示词生成者轮流改提示词；提问者返回 JSON；`deepseek-flash` |
-| `第四章/finetune/` | 千问聊天微调：`train.jsonl` 29 条、`valid.jsonl` 9 条。`run_finetune.py --submit` 对 `qwen3-8b` 做 LoRA（`efficient_sft`），批次 8，不开混合数据。`ft-202612081030-ded7` 因验证集 6 条小于批次而失败。`ft-202612081055-2373` 于 2026-12-08 训练成功，消耗 7983 Token，产出模型 `qwen3-8b-ft-202612081055-2373`。再跑一次会再扣一次训练费。该模型已按 Token 部署，`call_model.py` 用模型 Code `qwen3-8b-5a8218013e68` 调用。`plot_loss.py` 从任务日志画出 12 步的训练损失和验证损失，图在 `loss.png` |
+| `第四章/finetune/` | 4.2 微调：`train.jsonl` 29 条、`valid.jsonl` 9 条。`run_finetune.py --submit` 对 `qwen3-8b` 做 LoRA（`efficient_sft`），批次 8，不开混合数据。`ft-202612081030-ded7` 因验证集 6 条小于批次而失败。`ft-202612081055-2373` 于 2026-12-08 训练成功，消耗 7983 Token，产出模型 `qwen3-8b-ft-202612081055-2373`。再跑一次会再扣一次训练费。该模型已按 Token 部署，`call_model.py` 用模型 Code `qwen3-8b-5a8218013e68` 调用。`plot_loss.py` 从任务日志画出 12 步的训练损失和验证损失，图在 `loss.png` |
 | `ai应用工程师培训/deepseek_chat_ui.py` | Gradio 多轮对话：文字和图片，可切换 `deepseek-flash` / `deepseek-v4-pro`，思考过程留在页面上 |
 | `ai应用工程师培训/大模型流式问答Web/` | FastAPI 流式多模态问答页：设置多家模型、图片 URL/本地图、历史 JSON、天空蓝等主题 |
 | `ai应用工程师培训/` | AI 应用工程师培训期间的练习目录，与书中第二、三、四章示例分开 |
