@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 680" role="img" aria-labelledby="title desc">
+  <title id="title">LangChain 1.7 对照图 5-1</title>
+  <desc id="desc">六块的位置与书中图 5-1 相同。中间是 create_agent。蓝底仍在主包或作为参数，灰底在 langchain-classic。左下角原是 Agents，现为 tools。</desc>
+  <rect width="720" height="680" fill="#ffffff"/>
+  <g fill="none" stroke="#2c2416" stroke-width="3.5" stroke-linecap="round">
+    <path d="M 438 92 Q 530 102 575 172"/>
+    <path d="M 575 260 Q 648 340 575 420"/>
+    <path d="M 575 508 Q 530 578 438 588"/>
+    <path d="M 282 588 Q 190 578 145 508"/>
+    <path d="M 145 420 Q 72 340 145 260"/>
+    <path d="M 145 172 Q 190 102 282 92"/>
+  </g>
+  <g font-family="PingFang SC, Noto Sans SC, sans-serif" text-anchor="middle">
+    <g>
+      <rect x="282" y="48" width="156" height="88" rx="12" fill="#d3e8f8" stroke="#2c2416" stroke-width="2.5"/>
+      <text x="360" y="84" font-size="16" fill="#1a1a1a">chat_models</text>
+      <text x="360" y="108" font-size="13" fill="#333333">embeddings</text>
+    </g>
+    <g>
+      <rect x="496.8" y="172" width="156" height="88" rx="12" fill="#d3e8f8" stroke="#2c2416" stroke-width="2.5"/>
+      <text x="574.8" y="208" font-size="16" fill="#1a1a1a">system_prompt</text>
+      <text x="574.8" y="232" font-size="13" fill="#333333">参数，不是模块</text>
+    </g>
+    <g>
+      <rect x="496.8" y="420" width="156" height="88" rx="12" fill="#e6e4e0" stroke="#2c2416" stroke-width="2.5"/>
+      <text x="574.8" y="456" font-size="16" fill="#1a1a1a">Indexes</text>
+      <text x="574.8" y="480" font-size="13" fill="#333333">langchain-classic</text>
+    </g>
+    <g>
+      <rect x="282" y="544" width="156" height="88" rx="12" fill="#e6e4e0" stroke="#2c2416" stroke-width="2.5"/>
+      <text x="360" y="580" font-size="16" fill="#1a1a1a">Chains</text>
+      <text x="360" y="604" font-size="13" fill="#333333">langchain-classic</text>
+    </g>
+    <g>
+      <rect x="67.2" y="420" width="156" height="88" rx="12" fill="#d3e8f8" stroke="#2c2416" stroke-width="2.5"/>
+      <text x="145.2" y="456" font-size="16" fill="#1a1a1a">tools</text>
+      <text x="145.2" y="480" font-size="13" fill="#333333">占原 Agents 的位置</text>
+    </g>
+    <g>
+      <rect x="67.2" y="172" width="156" height="88" rx="12" fill="#d3e8f8" stroke="#2c2416" stroke-width="2.5"/>
+      <text x="145.2" y="208" font-size="16" fill="#1a1a1a">messages</text>
+      <text x="145.2" y="232" font-size="13" fill="#333333">原 Memory</text>
+    </g>
+    <g>
+      <rect x="250" y="276" width="220" height="128" rx="14" fill="#1a6aaf" stroke="#2c2416" stroke-width="2.5"/>
+      <text x="360" y="332" font-size="24" fill="#ffffff">create_agent</text>
+      <text x="360" y="362" font-size="15" fill="#ffffff">LangChain 1.7</text>
+    </g>
+  </g>
+</svg>
