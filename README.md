@@ -50,12 +50,16 @@ python 第四章/finetune/run_finetune.py --submit
 python 第四章/finetune/call_model.py
 python 第四章/finetune/plot_loss.py
 python 第五章/dynamic_prompt.py
+python 第五章/agent_tools.py
+python 第五章/simulated_search.py
+python 第五章/conversation.py
+python 第五章/rag_pdf.py
 ```
 
 不要用 Homebrew 的 `pip3` 往系统 Python 装包。应在已激活的 `ai_code` 里：
 
 ```bash
-python -m pip install openai dashscope tiktoken sentence-transformers funasr kaldi-native-fbank edge-tts faster-whisper opencv-python pypdf redis gradio matplotlib langchain-openai
+python -m pip install openai dashscope tiktoken sentence-transformers funasr kaldi-native-fbank edge-tts faster-whisper opencv-python pypdf redis gradio matplotlib langchain-openai langchain
 ```
 
 ### 目录结构
@@ -111,10 +115,14 @@ ai_code_project/
         ├── run_finetune.py   # 上传 JSONL 并提交 qwen3-8b LoRA
         ├── call_model.py     # 调用已部署的微调模型
         └── plot_loss.py      # 从任务日志画训练损失和验证损失
-└── 第五章/               # 停在 5.1.2，下次从这一节的下一小节继续
-    ├── 与书的差异.md       # 开篇到 5.1.2：书上的框架、包和现在的差异
+└── 第五章/               # 停在 5.1.5，下次从这一节的下一小节继续
+    ├── 与书的差异.md       # 开篇到 5.1.5：书上的框架、包、智能体、记忆、嵌入和现在的差异
     ├── langchain-1.7-模块.svg  # 对照图 5-1：1.7 主包和 classic
-    └── dynamic_prompt.py   # 5.1.2：模板填空后调用 deepseek-flash
+    ├── dynamic_prompt.py   # 5.1.2：模板填空后调用 deepseek-flash
+    ├── agent_tools.py      # 5.1.3：查维基百科再开平方，deepseek-flash
+    ├── simulated_search.py # 虚构比赛：不给工具就不知道，搜索后开平方
+    ├── conversation.py     # 5.1.4：两轮对话自己重发 messages
+    └── rag_pdf.py          # 5.1.5：bge-m3 检索指南 PDF，再交给 deepseek-flash
 ```
 
 本地图片路径由脚本用「项目根 / 图片 / …」解析（`Path(__file__).parent.parent / "图片"`），因此请在**项目根**执行 `python 第二章/...`，或从任意 cwd 运行均可（不依赖当前工作目录）。
@@ -191,7 +199,11 @@ DeepSeek 密钥在 [DeepSeek 开放平台](https://platform.deepseek.com/api_key
 | `第三章/assistant_ui.py` | Gradio：麦克风 → faster-whisper 转写 → 状态机 |
 | `第四章/chat_completion.py` | 4.1 提示工程的单轮封装：角色、上下文、任务、思维链和 JSON；默认 `deepseek-flash`、温度 0 |
 | `第四章/promptor.py` | 审查者、提问者、提示词生成者轮流改提示词；提问者返回 JSON；`deepseek-flash` |
-| `第五章/与书的差异.md` | 2026-12-15 停在 5.1.2。已对照开篇、5.1、图 5-1、六块说明、5.1.1、5.1.2。LangChain 主包现为 1.7.0，旧链在 `langchain-classic`。插件、GPTs、Assistants API 不能按书上的产品名用。下次从 5.1.2 的下一小节继续。LlamaIndex 正文还没对照 |
+| `第五章/与书的差异.md` | 2026-12-17 停在 5.1.5 嵌入。已对照开篇到 5.1.5。下次从 5.1.5 的下一小节继续。LlamaIndex 正文还没对照 |
+| `第五章/rag_pdf.py` | 5.1.5：`ExplorersGuide.pdf` 按页用本机 `bge-m3` 嵌入，放进 `InMemoryVectorStore`。未使用书上的 `PyPDFLoader`、`OpenAIEmbeddings`、FAISS 和 `RetrievalQA`。2026-12-17 问林克传统服装颜色，命中第 35 页（从 0 数），回答是绿色 |
+| `第五章/conversation.py` | 5.1.4：书上的两句对话。未使用 `ConversationChain`。`deepseek-flash` 把上一轮留在 `messages` 里重发。2026-12-16 第二次请求有 4 条，回答说自己是 DeepSeek 做的 AI |
+| `第五章/agent_tools.py` | 5.1.3：`create_agent` 先查维基百科再 `math.sqrt`。未使用书上的 `AgentExecutor` 和 `llm-math`。本机直接请求维基百科返回 403，工具改读同一篇页面。2026-12-16 跑通：南非，2024 年估计人口 63,015,904，平方根 7938.26。依赖 `langchain` 1.7.0 |
+| `第五章/simulated_search.py` | 同一问的知识截止模拟。虚构的 2026 年桌面曲棍球世界杯只写在本地两页里，人口 62,000,000。不给工具时模型说不知道。给搜索和 `square_root` 后查到 Republic of Nandao，工具返回 7874.01 |
 | `第五章/dynamic_prompt.py` | 5.1.2：`PromptTemplate` 填入 `{question}` 后调用 `deepseek-flash`。未使用书上的 `LLMChain`。2026-12-15 跑通：2016 年奥运会在巴西，首都 Brasília，约 310 万。依赖 `langchain-openai` 1.8.10、`langchain-core` 1.9.5 |
 | `第四章/finetune/` | 4.2 微调：`train.jsonl` 29 条、`valid.jsonl` 9 条。`run_finetune.py --submit` 对 `qwen3-8b` 做 LoRA（`efficient_sft`），批次 8，不开混合数据。`ft-202612081030-ded7` 因验证集 6 条小于批次而失败。`ft-202612081055-2373` 于 2026-12-08 训练成功，消耗 7983 Token，产出模型 `qwen3-8b-ft-202612081055-2373`。再跑一次会再扣一次训练费。该模型已按 Token 部署，`call_model.py` 用模型 Code `qwen3-8b-5a8218013e68` 调用。`plot_loss.py` 从任务日志画出 12 步的训练损失和验证损失，图在 `loss.png` |
 | `ai应用工程师培训/deepseek_chat_ui.py` | Gradio 多轮对话：文字和图片，可切换 `deepseek-flash` / `deepseek-v4-pro`，思考过程留在页面上 |
