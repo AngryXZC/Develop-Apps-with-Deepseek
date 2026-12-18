@@ -54,12 +54,14 @@ python 第五章/agent_tools.py
 python 第五章/simulated_search.py
 python 第五章/conversation.py
 python 第五章/rag_pdf.py
+python 第五章/llama_index_rag.py
+python 第五章/llama_index_weaviate.py
 ```
 
 不要用 Homebrew 的 `pip3` 往系统 Python 装包。应在已激活的 `ai_code` 里：
 
 ```bash
-python -m pip install openai dashscope tiktoken sentence-transformers funasr kaldi-native-fbank edge-tts faster-whisper opencv-python pypdf redis gradio matplotlib langchain-openai langchain
+python -m pip install openai dashscope tiktoken sentence-transformers funasr kaldi-native-fbank edge-tts faster-whisper opencv-python pypdf redis gradio matplotlib langchain-openai langchain llama-index llama-index-embeddings-huggingface llama-index-readers-file weaviate-client llama-index-vector-stores-weaviate
 ```
 
 ### 目录结构
@@ -115,14 +117,16 @@ ai_code_project/
         ├── run_finetune.py   # 上传 JSONL 并提交 qwen3-8b LoRA
         ├── call_model.py     # 调用已部署的微调模型
         └── plot_loss.py      # 从任务日志画训练损失和验证损失
-└── 第五章/               # 停在 5.1.5，下次从这一节的下一小节继续
-    ├── 与书的差异.md       # 开篇到 5.1.5：书上的框架、包、智能体、记忆、嵌入和现在的差异
+└── 第五章/               # 停在 5.3，下次从这一节的下一小节继续
+    ├── 与书的差异.md       # 开篇到 5.3：书上的框架、包、智能体、记忆、嵌入、LlamaIndex、插件和现在的差异
     ├── langchain-1.7-模块.svg  # 对照图 5-1：1.7 主包和 classic
     ├── dynamic_prompt.py   # 5.1.2：模板填空后调用 deepseek-flash
     ├── agent_tools.py      # 5.1.3：查维基百科再开平方，deepseek-flash
     ├── simulated_search.py # 虚构比赛：不给工具就不知道，搜索后开平方
     ├── conversation.py     # 5.1.4：两轮对话自己重发 messages
-    └── rag_pdf.py          # 5.1.5：bge-m3 检索指南 PDF，再交给 deepseek-flash
+    ├── rag_pdf.py          # 5.1.5：bge-m3 检索指南 PDF，再交给 deepseek-flash
+    ├── llama_index_rag.py  # 5.2.1：LlamaIndex 检索同一本 PDF，deepseek-flash 回答
+    └── llama_index_weaviate.py  # 5.2.3：同一本 PDF 写入本机 Weaviate 再提问
 ```
 
 本地图片路径由脚本用「项目根 / 图片 / …」解析（`Path(__file__).parent.parent / "图片"`），因此请在**项目根**执行 `python 第二章/...`，或从任意 cwd 运行均可（不依赖当前工作目录）。
@@ -199,7 +203,9 @@ DeepSeek 密钥在 [DeepSeek 开放平台](https://platform.deepseek.com/api_key
 | `第三章/assistant_ui.py` | Gradio：麦克风 → faster-whisper 转写 → 状态机 |
 | `第四章/chat_completion.py` | 4.1 提示工程的单轮封装：角色、上下文、任务、思维链和 JSON；默认 `deepseek-flash`、温度 0 |
 | `第四章/promptor.py` | 审查者、提问者、提示词生成者轮流改提示词；提问者返回 JSON；`deepseek-flash` |
-| `第五章/与书的差异.md` | 2026-12-17 停在 5.1.5 嵌入。已对照开篇到 5.1.5。下次从 5.1.5 的下一小节继续。LlamaIndex 正文还没对照 |
+| `第五章/与书的差异.md` | 2026-12-18 停在 5.3 GPT-4 插件。已对照开篇到 5.3。下次从 5.3 的下一小节继续 |
+| `第五章/llama_index_weaviate.py` | 5.2.3：同一本 PDF 写入本机 Weaviate 集合 `BlogPost`。嵌入是本机 `bge-m3`，回答是 `deepseek-flash`。未使用书上的 `weaviate.Client`、GPT-4 和 `OpenAIEmbedding`。2026-12-18 写入 50 条，问林克衣服颜色，回答是绿色 |
+| `第五章/llama_index_rag.py` | 5.2.1：`ExplorersGuide.pdf` 用 LlamaIndex 建索引。嵌入是本机 `bge-m3`，回答是 `deepseek-flash`。未使用书上的 `llamaindex` 包名、`.env` 和默认的 OpenAI 嵌入。2026-12-18 问林克衣服颜色，命中页码标记 36，回答是绿色 |
 | `第五章/rag_pdf.py` | 5.1.5：`ExplorersGuide.pdf` 按页用本机 `bge-m3` 嵌入，放进 `InMemoryVectorStore`。未使用书上的 `PyPDFLoader`、`OpenAIEmbeddings`、FAISS 和 `RetrievalQA`。2026-12-17 问林克传统服装颜色，命中第 35 页（从 0 数），回答是绿色 |
 | `第五章/conversation.py` | 5.1.4：书上的两句对话。未使用 `ConversationChain`。`deepseek-flash` 把上一轮留在 `messages` 里重发。2026-12-16 第二次请求有 4 条，回答说自己是 DeepSeek 做的 AI |
 | `第五章/agent_tools.py` | 5.1.3：`create_agent` 先查维基百科再 `math.sqrt`。未使用书上的 `AgentExecutor` 和 `llm-math`。本机直接请求维基百科返回 403，工具改读同一篇页面。2026-12-16 跑通：南非，2024 年估计人口 63,015,904，平方根 7938.26。依赖 `langchain` 1.7.0 |
